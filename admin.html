@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin Dashboard ♡ Favper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --primary: #252729;
+      --bg: #d9dbde;
+      --card: rgba(255, 255, 255, 0.96);
+      --text: #1f2123;
+      --border: #c2c5c8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', 'Mitr', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px 14px 60px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 440px; }
+
+    .card {
+      background: var(--card); border-radius: 24px; padding: 22px 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12); border: 1.5px solid #fff; margin-bottom: 16px;
+    }
+    .title { font-size: 19px; font-weight: 700; color: var(--primary); text-align: center; margin-bottom: 16px; }
+    .field-group { margin-bottom: 14px; }
+    .field-label { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; display: block; }
+    .input-box, .textarea-box {
+      width: 100%; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--border);
+      outline: none; font-size: 13.5px; background: #fff; color: var(--text); transition: all 0.2s;
+    }
+    .input-box:focus, .textarea-box:focus { border-color: var(--primary); }
+    .textarea-box { resize: vertical; min-height: 75px; line-height: 1.5; }
+
+    .image-picker-box { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .file-input-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; background: #f2f3f5; border: 1.5px dashed var(--primary);
+      border-radius: 14px; color: var(--primary); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .img-preview {
+      width: 100%; height: 104px; border-radius: 14px; object-fit: cover;
+      border: 1.5px solid var(--border); background: #fafafa;
+    }
+    .img-preview-circle {
+      width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--border); align-self: center;
+    }
+
+    .btn {
+      width: 100%; padding: 12px; border-radius: 18px; border: none; font-size: 14.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; background: linear-gradient(135deg, #424549, var(--primary)); color: #fff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); margin-top: 6px;
+    }
+    .btn-secondary { background: #fff; color: var(--primary); border: 1.5px solid var(--border); box-shadow: none; margin-top: 10px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- ล็อกอิน -->
+  <div class="card" id="loginBox">
+    <div class="title">เข้าสู่ระบบแอดมิน (Favper)</div>
+    <div class="field-group">
+      <label class="field-label">อีเมลแอดมิน</label>
+      <input type="email" id="loginEmail" class="input-box" placeholder="wanitshyasanjai@gmail.com">
+    </div>
+    <div class="field-group">
+      <label class="field-label">รหัสผ่าน</label>
+      <input type="password" id="loginPassword" class="input-box" placeholder="กรอกรหัสผ่าน">
+    </div>
+    <button type="button" class="btn" onclick="handleLogin()">เข้าสู่ระบบ ♡</button>
+  </div>
+
+  <!-- แผงแก้ไขข้อมูล -->
+  <div id="dashboardBox" class="hidden">
+
+    <!-- หน้าแรก (go to website) -->
+    <div class="card">
+      <div class="title">หน้าแรก (click here ↗)</div>
+
+      <div class="field-group">
+        <label class="field-label">ข้อความหน้าแรก</label>
+        <textarea id="introText" class="textarea-box"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">แบนเนอร์หน้าแรก</label>
+        <div class="image-picker-box">
+          <label class="file-input-btn">เลือกรูปจากโทรศัพท์
+            <input type="file" accept="image/*" hidden onchange="handleFileUpload(event, 'introBanner', 'introBannerPrev', 800)">
+          </label>
+          <input type="text" id="introBanner" class="input-box" oninput="syncPrev('introBanner','introBannerPrev')">
+          <img id="introBannerPrev" class="img-preview" src="https://files.catbox.moe/mj9iuv.jpeg">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">โปรไฟล์หน้าแรก</label>
+        <div class="image-picker-box">
+          <label class="file-input-btn">เลือกรูปจากโทรศัพท์
+            <input type="file" accept="image/*" hidden onchange="handleFileUpload(event, 'introProfile', 'introProfilePrev', 400)">
+          </label>
+          <input type="text" id="introProfile" class="input-box" oninput="syncPrev('introProfile','introProfilePrev')">
+          <img id="introProfilePrev" class="img-preview-circle" src="https://files.catbox.moe/2cmlau.jpeg">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">PNG ลอยในกรอบหน้าแรก</label>
+        <div class="image-picker-box">
+          <label class="file-input-btn">เลือกรูปจากโทรศัพท์
+            <input type="file" accept="image/*" hidden onchange="handleFileUpload(event, 'introFloatPng', 'introFloatPngPrev', 300)">
+          </label>
+          <input type="text" id="introFloatPng" class="input-box" oninput="syncPrev('introFloatPng','introFloatPngPrev')">
+          <img id="introFloatPngPrev" class="img-preview-circle" src="https://files.catbox.moe/fohs4h.png">
+        </div>
+      </div>
+    </div>
+
+    <!-- หน้าหลักร้าน -->
+    <div class="card">
+      <div class="title">ข้อมูลหน้าร้าน & รูปภาพ</div>
+
+      <div class="field-group">
+        <label class="field-label">ชื่อร้าน</label>
+        <input type="text" id="storeName" class="input-box">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">ไบโอ</label>
+        <textarea id="storeBio" class="textarea-box" rows="4"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">แบนเนอร์หลัก (GIF / รูป)</label>
+        <div class="image-picker-box">
+          <label class="file-input-btn">เลือกรูปจากโทรศัพท์
+            <input type="file" accept="image/*" hidden onchange="handleFileUpload(event, 'bannerImg', 'bannerPreview', 800)">
+          </label>
+          <input type="text" id="bannerImg" class="input-box" oninput="syncPrev('bannerImg','bannerPreview')">
+          <img id="bannerPreview" class="img-preview" src="https://files.catbox.moe/93ynt8.gif">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">โปรไฟล์หลัก</label>
+        <div class="image-picker-box">
+          <label class="file-input-btn">เลือกรูปจากโทรศัพท์
+            <input type="file" accept="image/*" hidden onchange="handleFileUpload(event, 'profileImg', 'profilePreview', 400)">
+          </label>
+          <input type="text" id="profileImg" class="input-box" oninput="syncPrev('profileImg','profilePreview')">
+          <img id="profilePreview" class="img-preview-circle" src="https://files.catbox.moe/uahlz5.jpeg">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">กรอบโปรไฟล์</label>
+        <div class="image-picker-box">
+          <label class="file-input-btn">เลือกรูปจากโทรศัพท์
+            <input type="file" accept="image/*" hidden onchange="handleFileUpload(event, 'headFrameImg', 'headFramePrev', 400)">
+          </label>
+          <input type="text" id="headFrameImg" class="input-box" oninput="syncPrev('headFrameImg','headFramePrev')">
+          <img id="headFramePrev" class="img-preview-circle" src="https://files.catbox.moe/875zws.png">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">PNG ข้างชื่อร้าน</label>
+        <div class="image-picker-box">
+          <label class="file-input-btn">เลือกรูปจากโทรศัพท์
+            <input type="file" accept="image/*" hidden onchange="handleFileUpload(event, 'miniPng', 'miniPngPrev', 240)">
+          </label>
+          <input type="text" id="miniPng" class="input-box" oninput="syncPrev('miniPng','miniPngPrev')">
+          <img id="miniPngPrev" class="img-preview-circle" src="https://files.catbox.moe/fohs4h.png">
+        </div>
+      </div>
+    </div>
+
+    <!-- ลิงก์ -->
+    <div class="card">
+      <div class="title">แก้ไขปุ่มลิงก์</div>
+
+      <div class="field-group">
+        <label class="field-label">ชื่อกล่อง 1 (Line)</label>
+        <input type="text" id="link1_title" class="input-box">
+        <label class="field-label">Line ID (สำหรับกดคัดลอก)</label>
+        <input type="text" id="lineId" class="input-box">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">ชื่อกล่อง 2 (Facebook 1)</label>
+        <input type="text" id="link2_title" class="input-box">
+        <input type="text" id="link2_url" class="input-box">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">ชื่อกล่อง 3 (Facebook 2)</label>
+        <input type="text" id="link3_title" class="input-box">
+        <input type="text" id="link3_url" class="input-box">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">ชื่อกล่อง 4 (ลิ้งค์เคร)</label>
+        <input type="text" id="link4_title" class="input-box">
+        <input type="text" id="link4_url" class="input-box">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">ชื่อกล่อง 5 (ลิ้งบช)</label>
+        <input type="text" id="link5_title" class="input-box">
+        <input type="text" id="link5_url" class="input-box">
+      </div>
+    </div>
+
+    <!-- เพลง & ข้อความท้าย -->
+    <div class="card">
+      <div class="title">เพลง & ข้อความท้าย</div>
+      <div class="field-group">
+        <label class="field-label">URL เพลง (.mp3)</label>
+        <input type="text" id="musicUrl" class="input-box">
+      </div>
+      <div class="field-group">
+        <label class="field-label">ข้อความด้านล่างสุด</label>
+        <input type="text" id="footerText" class="input-box">
+      </div>
+    </div>
+
+    <button type="button" class="btn" id="saveBtn" onclick="saveAllSettings()">บันทึกขึ้นระบบ (หน้าเว็บเปลี่ยนทันที) ♡</button>
+    <button type="button" class="btn btn-secondary" onclick="logout()">ออกจากระบบ</button>
+  </div>
+</div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+    authDomain: "benefitie.firebaseapp.com",
+    projectId: "benefitie",
+    storageBucket: "benefitie.firebasestorage.app",
+    messagingSenderId: "270365672215",
+    appId: "1:270365672215:web:230d1491091e26ce83ed52"
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  let currentAdminEmail = "wanitshyasanjai@gmail.com";
+  let currentAdminPass = "@021355//khaow-oun13//)";
+
+  db.collection("favper_hub_site").doc("config").onSnapshot(doc => {
+    if (!doc.exists) return;
+    const d = doc.data();
+    if (d.adminEmail) currentAdminEmail = d.adminEmail;
+    if (d.adminPass) currentAdminPass = d.adminPass;
+  });
+
+  function handleLogin() {
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const pass = document.getElementById("loginPassword").value.trim();
+    if (email === currentAdminEmail.toLowerCase() && pass === currentAdminPass) {
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("dashboardBox").classList.remove("hidden");
+      loadCurrentConfig();
+    } else {
+      alert("อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ!");
+    }
+  }
+
+  function syncPrev(inputId, prevId) {
+    const v = document.getElementById(inputId).value.trim();
+    if (v) document.getElementById(prevId).src = v;
+  }
+
+  function handleFileUpload(event, inputId, prevId, maxDim) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/webp", 0.85);
+        if (dataUrl.length > 850000) {
+          alert("ไฟล์รูปใหญ่เกินไปค่ะ แนะนำอัปโหลดผ่าน Catbox แล้ววางลิงก์แทน");
+          return;
+        }
+        document.getElementById(inputId).value = dataUrl;
+        document.getElementById(prevId).src = dataUrl;
+      };
+      img.src = String(e.target.result || "");
+    };
+    reader.readAsDataURL(file);
+    event.target.value = "";
+  }
+
+  function loadCurrentConfig() {
+    db.collection("favper_hub_site").doc("config").get().then(doc => {
+      const d = doc.exists ? doc.data() : {};
+      const setVal = (id, val) => { document.getElementById(id).value = val; };
+
+      setVal("introText", d.introText || "welcome to favper’s shop ♡\ncome and explore my little shop ⋆｡˚");
+      setVal("introBanner", d.introBanner || "https://files.catbox.moe/mj9iuv.jpeg");
+      setVal("introProfile", d.introProfile || "https://files.catbox.moe/2cmlau.jpeg");
+      setVal("introFloatPng", d.introFloatPng || "https://files.catbox.moe/fohs4h.png");
+
+      setVal("storeName", d.storeName || "Favper");
+      setVal("storeBio", d.storeBio || "welcome to favfav’s shop\nfeel free to check our shop’s reviews ♡\nร้านเฟบซื้อขายเฉพาะ ACC Roblox เท่านั้นนะคะ\n\nthank you for your trust ୨୧");
+      setVal("bannerImg", d.bannerImg || "https://files.catbox.moe/93ynt8.gif");
+      setVal("profileImg", d.profileImg || "https://files.catbox.moe/uahlz5.jpeg");
+      setVal("headFrameImg", d.headFrameImg || "https://files.catbox.moe/875zws.png");
+      setVal("miniPng", d.miniPng || "https://files.catbox.moe/fohs4h.png");
+
+      setVal("link1_title", d.link1_title || "line id : aun212578 ᰔ");
+      setVal("lineId", d.lineId || "aun212578");
+      setVal("link2_title", d.link2_title || "Facebook ♡ click here");
+      setVal("link2_url", d.link2_url || "https://www.facebook.com/share/19wQdfxnRc/?mibextid=wwXIfr");
+      setVal("link3_title", d.link3_title || "Facebook ♡ click here");
+      setVal("link3_url", d.link3_url || "https://www.facebook.com/ifung.px?");
+      setVal("link4_title", d.link4_title || "ลิ้งค์เคร");
+      setVal("link4_url", d.link4_url || "https://favpercredit.vercel.app");
+      setVal("link5_title", d.link5_title || "ลิ้งบช");
+      setVal("link5_url", d.link5_url || "https://favperpayment.vercel.app");
+
+      setVal("musicUrl", d.musicUrl || "https://file.garden/asG8Gt-rqWIpi3II/Wishing%20On%20You.mp3");
+      setVal("footerText", d.footerText || "꒰ა thank u , i wishing you a lovely day ahead :3 ໒꒱");
+
+      syncPrev("introBanner", "introBannerPrev");
+      syncPrev("introProfile", "introProfilePrev");
+      syncPrev("introFloatPng", "introFloatPngPrev");
+      syncPrev("bannerImg", "bannerPreview");
+      syncPrev("profileImg", "profilePreview");
+      syncPrev("headFrameImg", "headFramePrev");
+      syncPrev("miniPng", "miniPngPrev");
+    });
+  }
+
+  async function saveAllSettings() {
+    const saveBtn = document.getElementById("saveBtn");
+    saveBtn.disabled = true;
+    saveBtn.textContent = "กำลังบันทึก...";
+
+    const payload = {
+      introText: document.getElementById("introText").value.trim(),
+      introBanner: document.getElementById("introBanner").value.trim(),
+      introProfile: document.getElementById("introProfile").value.trim(),
+      introFloatPng: document.getElementById("introFloatPng").value.trim(),
+
+      storeName: document.getElementById("storeName").value.trim(),
+      storeBio: document.getElementById("storeBio").value.trim(),
+      bannerImg: document.getElementById("bannerImg").value.trim(),
+      profileImg: document.getElementById("profileImg").value.trim(),
+      headFrameImg: document.getElementById("headFrameImg").value.trim(),
+      miniPng: document.getElementById("miniPng").value.trim(),
+
+      link1_title: document.getElementById("link1_title").value.trim(),
+      lineId: document.getElementById("lineId").value.trim(),
+      link2_title: document.getElementById("link2_title").value.trim(),
+      link2_url: document.getElementById("link2_url").value.trim(),
+      link3_title: document.getElementById("link3_title").value.trim(),
+      link3_url: document.getElementById("link3_url").value.trim(),
+      link4_title: document.getElementById("link4_title").value.trim(),
+      link4_url: document.getElementById("link4_url").value.trim(),
+      link5_title: document.getElementById("link5_title").value.trim(),
+      link5_url: document.getElementById("link5_url").value.trim(),
+
+      musicUrl: document.getElementById("musicUrl").value.trim(),
+      footerText: document.getElementById("footerText").value.trim(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    try {
+      await db.collection("favper_hub_site").doc("config").set(payload, { merge: true });
+      alert("บันทึกข้อมูลเรียบร้อยแล้วค่ะ!");
+    } catch (err) {
+      alert("เกิดข้อผิดพลาด: " + err.message);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "บันทึกขึ้นระบบ (หน้าเว็บเปลี่ยนทันที) ♡";
+    }
+  }
+
+  function logout() {
+    document.getElementById("dashboardBox").classList.add("hidden");
+    document.getElementById("loginBox").classList.remove("hidden");
+    document.getElementById("loginPassword").value = "";
+  }
+</script>
+</body>
+</html>
