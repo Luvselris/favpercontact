@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Favper ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-gray: #cfd1d3;
+      --bg-light: #e5e6e8;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --border-silver: #c2c5c8;
+      --accent-dark: #252729;
+      --accent-mid: #5b5f63;
+      --text-main: #1f2123;
+      --text-muted: #666a6e;
+      --shadow-lux: 0 12px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', 'Mitr', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      padding: 26px 14px 64px;
+      position: relative;
+      background: radial-gradient(circle at top, #e7e8ea 0%, var(--bg-gray) 55%, #b8bbbe 100%);
+      overflow-x: hidden;
+    }
+
+    /* หน้าต้อนรับ / go to website */
+    .enter-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(212, 214, 217, 0.96);
+      backdrop-filter: blur(12px);
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .enter-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .enter-box {
+      background: #ffffff;
+      padding: 22px 20px 24px;
+      border-radius: 28px;
+      border: 1.5px solid var(--border-silver);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+      text-align: center;
+      max-width: 350px;
+      width: 100%;
+      animation: popIntro 0.35s ease;
+    }
+
+    @keyframes popIntro {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .enter-banner {
+      width: 100%;
+      height: 112px;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-silver);
+    }
+
+    .enter-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .enter-profile {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ffffff;
+      margin: -42px auto 6px;
+      display: block;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .enter-float-wrap {
+      width: 72px;
+      height: 72px;
+      margin: 4px auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .enter-icon {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      animation: floatFrame 2.8s ease-in-out infinite;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.16));
+    }
+
+    @keyframes floatFrame {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+
+    .enter-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .enter-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+
+    .enter-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #3b3e42, var(--accent-dark));
+      color: #ffffff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      letter-spacing: 0.3px;
+    }
+
+    /* เลเยอร์ PNG ลอย */
+    .floating-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .float-item {
+      position: absolute;
+      bottom: -80px;
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      pointer-events: none;
+      animation: floatUp 12s linear infinite;
+      opacity: 0.85;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15));
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.9; }
+      100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
+    }
+
+    .touch-pop-melody {
+      position: fixed;
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%) scale(0.6);
+      animation: popAndFadeQuick 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.22));
+    }
+
+    @keyframes popAndFadeQuick {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+      25% { opacity: 1; transform: translate(-50%, -60%) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -85%) scale(0.8); }
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 396px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ส่วนหัวโปรไฟล์ */
+    .header-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border-radius: 30px;
+      padding: 12px 12px 22px;
+      text-align: center;
+      border: 1.5px solid #ffffff;
+      box-shadow: var(--shadow-lux);
+    }
+
+    .banner-container {
+      width: 100%;
+      height: 150px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #d8dadc;
+      border: 1.5px solid #ffffff;
+    }
+
+    .banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* จัดกรอบโปรไฟล์ให้ตรงกับโปรไฟล์พอดี */
+    .profile-composite-wrap {
+      position: relative;
+      margin: -56px auto 4px;
+      width: 122px;
+      height: 122px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-img {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      background: #ffffff;
+      position: relative;
+      z-index: 1;
+    }
+
+    .profile-hat-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.14));
+    }
+
+    .store-title-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .store-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+    }
+
+    .mini-melody-icon {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      animation: gentleBounce 2.2s infinite ease-in-out;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .store-bio {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.75;
+      white-space: pre-line;
+      padding: 0 10px;
+    }
+
+    .music-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-silver);
+      color: var(--text-main);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: all 0.2s ease;
+    }
+
+    .music-btn:active { transform: scale(0.96); }
+
+    /* รายการปุ่มลิงก์ */
+    .links-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .link-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 22px;
+      padding: 14px 18px;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .link-card:active { transform: scale(0.97); }
+
+    .link-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .link-arrow {
+      color: var(--accent-dark);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* ข้อความล่างสุด สไตล์ลักชูลี่ */
+    .footer-text {
+      text-align: center;
+      font-family: 'Cormorant Garamond', 'Quicksand', 'Mitr', serif;
+      font-size: 16px;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--text-main);
+      margin-top: 16px;
+      letter-spacing: 0.6px;
+      text-shadow: 0 1px 0 #ffffff, 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: rgba(25, 27, 29, 0.95);
+      color: #ffffff;
+      padding: 9px 20px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 500;
+      pointer-events: none;
+      transition: transform 0.25s ease;
+      z-index: 999999;
+    }
+
+    .toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- หน้าแรก click here ↗ -->
+  <div class="enter-overlay" id="enterOverlay">
+    <div class="enter-box">
+      <div class="enter-banner">
+        <img id="introBannerImg" src="https://files.catbox.moe/mj9iuv.jpeg" alt="Banner">
+      </div>
+      <img id="introProfileImg" src="https://files.catbox.moe/2cmlau.jpeg" class="enter-profile" alt="Profile">
+      <div class="enter-title" id="introStoreName">Favper</div>
+      <div class="enter-float-wrap">
+        <img id="introFloatPng" src="https://files.catbox.moe/fohs4h.png" class="enter-icon" alt="Float PNG">
+      </div>
+      <div class="enter-sub" id="introText">welcome to favper’s shop ♡
+come and explore my little shop ⋆｡˚</div>
+      <button type="button" class="enter-btn" onclick="enterSiteAndPlay()">click here ↗</button>
+    </div>
+  </div>
+
+  <!-- เพลงพื้นหลัง -->
+  <audio id="bgMusic" loop preload="auto" playsinline src="https://file.garden/asG8Gt-rqWIpi3II/Wishing%20On%20You.mp3"></audio>
+
+  <!-- เลเยอร์ PNG ลอย -->
+  <div class="floating-layer" id="floatContainer"></div>
+
+  <div class="wrapper">
+    <!-- ส่วนหัวร้านค้า -->
+    <div class="header-card">
+      <div class="banner-container">
+        <img id="bannerImg" src="https://files.catbox.moe/93ynt8.gif" alt="Banner GIF" class="banner-img">
+      </div>
+
+      <div class="profile-composite-wrap">
+        <img id="profileImg" src="https://files.catbox.moe/uahlz5.jpeg" alt="Profile" class="profile-img">
+        <img id="headFrameImg" src="https://files.catbox.moe/875zws.png" alt="Head Frame" class="profile-hat-frame">
+      </div>
+
+      <div class="store-title-wrap">
+        <h1 class="store-name" id="storeNameText">Favper</h1>
+        <img id="miniMelodyIcon" src="https://files.catbox.moe/fohs4h.png" alt="Mini PNG" class="mini-melody-icon">
+      </div>
+
+      <div class="store-bio" id="storeBioText">welcome to favfav’s shop
+feel free to check our shop’s reviews ♡
+ร้านเฟบซื้อขายเฉพาะ ACC Roblox เท่านั้นนะคะ
+
+thank you for your trust ୨୧</div>
+
+      <button type="button" class="music-btn" id="musicToggleBtn" onclick="toggleMusic()">
+        <span id="musicIcon">▶</span> <span id="musicText">play music !</span>
+      </button>
+    </div>
+
+    <!-- รายการปุ่มลิงก์ -->
+    <div class="links-wrapper" id="linksList">
+      <button type="button" class="link-card" id="link1" onclick="copyLineId()">
+        <div class="link-left">
+          <span>♡</span>
+          <span id="title1">line id : aun212578 ᰔ</span>
+        </div>
+        <span class="link-arrow">คัดลอก</span>
+      </button>
+
+      <a href="https://www.facebook.com/share/19wQdfxnRc/?mibextid=wwXIfr" target="_blank" class="link-card" id="link2">
+        <div class="link-left">
+          <span>♡</span>
+          <span id="title2">Facebook ♡ click here</span>
+        </div>
+        <span class="link-arrow">➔</span>
+      </a>
+
+      <a href="https://www.facebook.com/ifung.px?" target="_blank" class="link-card" id="link3">
+        <div class="link-left">
+          <span>♡</span>
+          <span id="title3">Facebook ♡ click here</span>
+        </div>
+        <span class="link-arrow">➔</span>
+      </a>
+
+      <a href="https://favpercredit.vercel.app" target="_blank" class="link-card" id="link4">
+        <div class="link-left">
+          <span>♡</span>
+          <span id="title4">ลิ้งค์เคร</span>
+        </div>
+        <span class="link-arrow">➔</span>
+      </a>
+
+      <a href="https://favperpayment.vercel.app" target="_blank" class="link-card" id="link5">
+        <div class="link-left">
+          <span>♡</span>
+          <span id="title5">ลิ้งบช</span>
+        </div>
+        <span class="link-arrow">➔</span>
+      </a>
+    </div>
+
+    <div class="footer-text" id="footerText">꒰ა thank u , i wishing you a lovely day ahead :3 ໒꒱</div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg">คัดลอกแล้วค่ะ</div>
+
+  <script>
+    const music = document.getElementById('bgMusic');
+    const musicIcon = document.getElementById('musicIcon');
+    const musicText = document.getElementById('musicText');
+    let lineIdValue = "aun212578";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    db.collection("favper_hub_site").doc("config").onSnapshot(doc => {
+      if (!doc.exists) return;
+      const d = doc.data();
+      if (d.introBanner) document.getElementById("introBannerImg").src = d.introBanner;
+      if (d.introProfile) document.getElementById("introProfileImg").src = d.introProfile;
+      if (d.introFloatPng) document.getElementById("introFloatPng").src = d.introFloatPng;
+      if (d.introText) document.getElementById("introText").textContent = d.introText;
+
+      if (d.storeName) {
+        document.getElementById("storeNameText").textContent = d.storeName;
+        document.getElementById("introStoreName").textContent = d.storeName;
+      }
+      if (d.storeBio) document.getElementById("storeBioText").textContent = d.storeBio;
+      if (d.bannerImg) document.getElementById("bannerImg").src = d.bannerImg;
+      if (d.profileImg) document.getElementById("profileImg").src = d.profileImg;
+      if (d.headFrameImg) document.getElementById("headFrameImg").src = d.headFrameImg;
+      if (d.miniPng) document.getElementById("miniMelodyIcon").src = d.miniPng;
+      if (d.footerText) document.getElementById("footerText").textContent = d.footerText;
+
+      if (d.link1_title) document.getElementById("title1").textContent = d.link1_title;
+      if (d.lineId) lineIdValue = d.lineId;
+
+      if (d.link2_title) document.getElementById("title2").textContent = d.link2_title;
+      if (d.link2_url) document.getElementById("link2").href = d.link2_url;
+
+      if (d.link3_title) document.getElementById("title3").textContent = d.link3_title;
+      if (d.link3_url) document.getElementById("link3").href = d.link3_url;
+
+      if (d.link4_title) document.getElementById("title4").textContent = d.link4_title;
+      if (d.link4_url) document.getElementById("link4").href = d.link4_url;
+
+      if (d.link5_title) document.getElementById("title5").textContent = d.link5_title;
+      if (d.link5_url) document.getElementById("link5").href = d.link5_url;
+
+      if (d.musicUrl && music.src !== d.musicUrl) {
+        music.src = d.musicUrl;
+        if (!document.getElementById('enterOverlay').classList.contains('hidden')) return;
+        music.play().then(() => updateAudioStatus(true)).catch(() => {});
+      }
+    });
+
+    function updateAudioStatus(isPlaying) {
+      musicIcon.textContent = isPlaying ? "❚❚" : "▶";
+      musicText.textContent = isPlaying ? "pause music" : "play music !";
+    }
+
+    function enterSiteAndPlay() {
+      document.getElementById('enterOverlay').classList.add('hidden');
+      music.play().then(() => updateAudioStatus(true)).catch(() => {});
+    }
+
+    function toggleMusic() {
+      if (music.paused) {
+        music.play().then(() => updateAudioStatus(true)).catch(() => {});
+      } else {
+        music.pause();
+        updateAudioStatus(false);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toastMsg');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function copyLineId() {
+      const text = lineIdValue || "aun212578";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast("คัดลอก Line ID แล้วค่ะ");
+    }
+
+    // PNG ลอยไปมา
+    const floatBox = document.getElementById("floatContainer");
+    const floatingPng = "https://files.catbox.moe/fohs4h.png";
+
+    function createFloatingPng() {
+      const el = document.createElement("img");
+      el.src = floatingPng;
+      el.className = "float-item";
+      el.style.left = (Math.random() * 90) + "vw";
+      el.style.animationDuration = (8 + Math.random() * 6) + "s";
+      el.style.width = (40 + Math.random() * 20) + "px";
+      floatBox.appendChild(el);
+      setTimeout(() => el.remove(), 14000);
+    }
+    setInterval(createFloatingPng, 1600);
+
+    function spawnPopPng(x, y) {
+      const img = document.createElement("img");
+      img.src = floatingPng;
+      img.className = "touch-pop-melody";
+      img.style.left = x + "px";
+      img.style.top = y + "px";
+      document.body.appendChild(img);
+      setTimeout(() => img.remove(), 500);
+    }
+
+    window.addEventListener("touchstart", (e) => {
+      const t = e.touches[0];
+      spawnPopPng(t.clientX, t.clientY);
+    }, { passive: true });
+
+    window.addEventListener("mousedown", (e) => {
+      spawnPopPng(e.clientX, e.clientY);
+    });
+  </script>
+</body>
+</html>
