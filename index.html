@@ -23,6 +23,8 @@
       --text-main: #1f2123;
       --text-muted: #666a6e;
       --shadow-lux: 0 12px 32px rgba(0, 0, 0, 0.12);
+      --frame-offset-x: 0px;
+      --frame-offset-y: -22px;
     }
 
     * {
@@ -135,54 +137,6 @@
       letter-spacing: 0.4px;
     }
 
-    /* เลเยอร์ PNG ลอย */
-    .floating-layer {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 1;
-      overflow: hidden;
-    }
-
-    .float-item {
-      position: absolute;
-      bottom: -80px;
-      width: 48px;
-      height: 48px;
-      object-fit: contain;
-      pointer-events: none;
-      animation: floatUp 12s linear infinite;
-      opacity: 0.85;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15));
-    }
-
-    @keyframes floatUp {
-      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-      15% { opacity: 0.9; }
-      85% { opacity: 0.9; }
-      100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
-    }
-
-    .touch-pop-melody {
-      position: fixed;
-      width: 56px;
-      height: 56px;
-      object-fit: contain;
-      pointer-events: none;
-      z-index: 99999;
-      transform: translate(-50%, -50%) scale(0.6);
-      animation: popAndFadeQuick 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.22));
-    }
-
-    @keyframes popAndFadeQuick {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
-      25% { opacity: 1; transform: translate(-50%, -60%) scale(1.1); }
-      100% { opacity: 0; transform: translate(-50%, -85%) scale(0.8); }
-    }
-
     .wrapper {
       width: 100%;
       max-width: 396px;
@@ -220,12 +174,12 @@
       display: block;
     }
 
-    /* จัดกรอบหูแมวให้กว้างและไม่แบนติดขอบโปรไฟล์ */
+    /* จัดกรอบหูแมวให้สมดุลและขยับขึ้นด้านบน */
     .profile-composite-wrap {
       position: relative;
-      margin: -62px auto 6px;
-      width: 164px;
-      height: 118px;
+      margin: -56px auto 8px;
+      width: 176px;
+      height: 112px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -248,9 +202,9 @@
       position: absolute;
       top: 0;
       left: 50%;
-      transform: translateX(-50%);
-      width: 164px;
-      height: 116px;
+      transform: translate(calc(-50% + var(--frame-offset-x)), var(--frame-offset-y));
+      width: 176px;
+      height: 114px;
       object-fit: contain;
       z-index: 3;
       pointer-events: none;
@@ -402,9 +356,6 @@ come and explore my little shop ⋆｡˚</div>
 
   <!-- เพลงพื้นหลัง -->
   <audio id="bgMusic" loop preload="auto" playsinline src="https://file.garden/asG8Gt-rqWIpi3II/Wishing%20On%20You.mp3"></audio>
-
-  <!-- เลเยอร์ PNG ลอย -->
-  <div class="floating-layer" id="floatContainer"></div>
 
   <div class="wrapper">
     <!-- ส่วนหัวร้านค้า -->
@@ -572,40 +523,6 @@ thank you for your trust ୨୧</div>
       }
       showToast("คัดลอก Line ID แล้วค่ะ");
     }
-
-    const floatBox = document.getElementById("floatContainer");
-    const floatingPng = "https://files.catbox.moe/fohs4h.png";
-
-    function createFloatingPng() {
-      const el = document.createElement("img");
-      el.src = floatingPng;
-      el.className = "float-item";
-      el.style.left = (Math.random() * 90) + "vw";
-      el.style.animationDuration = (8 + Math.random() * 6) + "s";
-      el.style.width = (40 + Math.random() * 20) + "px";
-      floatBox.appendChild(el);
-      setTimeout(() => el.remove(), 14000);
-    }
-    setInterval(createFloatingPng, 1600);
-
-    function spawnPopPng(x, y) {
-      const img = document.createElement("img");
-      img.src = floatingPng;
-      img.className = "touch-pop-melody";
-      img.style.left = x + "px";
-      img.style.top = y + "px";
-      document.body.appendChild(img);
-      setTimeout(() => img.remove(), 500);
-    }
-
-    window.addEventListener("touchstart", (e) => {
-      const t = e.touches[0];
-      spawnPopPng(t.clientX, t.clientY);
-    }, { passive: true });
-
-    window.addEventListener("mousedown", (e) => {
-      spawnPopPng(e.clientX, e.clientY);
-    });
   </script>
 </body>
 </html>
