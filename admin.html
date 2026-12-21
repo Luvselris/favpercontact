@@ -93,29 +93,7 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label">แบนเนอร์หน้าแรก</label>
-        <div class="image-picker-box">
-          <label class="file-input-btn">เลือกรูปจากโทรศัพท์
-            <input type="file" accept="image/*" hidden onchange="handleFileUpload(event, 'introBanner', 'introBannerPrev', 800)">
-          </label>
-          <input type="text" id="introBanner" class="input-box" oninput="syncPrev('introBanner','introBannerPrev')">
-          <img id="introBannerPrev" class="img-preview" src="https://files.catbox.moe/mj9iuv.jpeg">
-        </div>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label">โปรไฟล์หน้าแรก</label>
-        <div class="image-picker-box">
-          <label class="file-input-btn">เลือกรูปจากโทรศัพท์
-            <input type="file" accept="image/*" hidden onchange="handleFileUpload(event, 'introProfile', 'introProfilePrev', 400)">
-          </label>
-          <input type="text" id="introProfile" class="input-box" oninput="syncPrev('introProfile','introProfilePrev')">
-          <img id="introProfilePrev" class="img-preview-circle" src="https://files.catbox.moe/2cmlau.jpeg">
-        </div>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label">PNG ลอยในกรอบหน้าแรก</label>
+        <label class="field-label">PNG แมวลอยเหนือชื่อ Favper</label>
         <div class="image-picker-box">
           <label class="file-input-btn">เลือกรูปจากโทรศัพท์
             <input type="file" accept="image/*" hidden onchange="handleFileUpload(event, 'introFloatPng', 'introFloatPngPrev', 300)">
@@ -163,7 +141,7 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label">กรอบโปรไฟล์</label>
+        <label class="field-label">กรอบโปรไฟล์ (หูแมว)</label>
         <div class="image-picker-box">
           <label class="file-input-btn">เลือกรูปจากโทรศัพท์
             <input type="file" accept="image/*" hidden onchange="handleFileUpload(event, 'headFrameImg', 'headFramePrev', 400)">
@@ -311,8 +289,6 @@
       const setVal = (id, val) => { document.getElementById(id).value = val; };
 
       setVal("introText", d.introText || "welcome to favper’s shop ♡\ncome and explore my little shop ⋆｡˚");
-      setVal("introBanner", d.introBanner || "https://files.catbox.moe/mj9iuv.jpeg");
-      setVal("introProfile", d.introProfile || "https://files.catbox.moe/2cmlau.jpeg");
       setVal("introFloatPng", d.introFloatPng || "https://files.catbox.moe/fohs4h.png");
 
       setVal("storeName", d.storeName || "Favper");
@@ -336,8 +312,6 @@
       setVal("musicUrl", d.musicUrl || "https://file.garden/asG8Gt-rqWIpi3II/Wishing%20On%20You.mp3");
       setVal("footerText", d.footerText || "꒰ა thank u , i wishing you a lovely day ahead :3 ໒꒱");
 
-      syncPrev("introBanner", "introBannerPrev");
-      syncPrev("introProfile", "introProfilePrev");
       syncPrev("introFloatPng", "introFloatPngPrev");
       syncPrev("bannerImg", "bannerPreview");
       syncPrev("profileImg", "profilePreview");
@@ -353,8 +327,6 @@
 
     const payload = {
       introText: document.getElementById("introText").value.trim(),
-      introBanner: document.getElementById("introBanner").value.trim(),
-      introProfile: document.getElementById("introProfile").value.trim(),
       introFloatPng: document.getElementById("introFloatPng").value.trim(),
 
       storeName: document.getElementById("storeName").value.trim(),
