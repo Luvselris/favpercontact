@@ -24,7 +24,7 @@
       --text-muted: #666a6e;
       --shadow-lux: 0 12px 32px rgba(0, 0, 0, 0.12);
       --frame-offset-x: 0px;
-      --frame-offset-y: 6px;
+      --frame-offset-y: 16px;
     }
 
     * {
@@ -174,12 +174,12 @@
       display: block;
     }
 
-    /* จัดกรอบหูแมวให้ครอบขอบโปรไฟล์พอดี */
+    /* ดึงกรอบหูแมวลงมาให้ครอบขอบโปรไฟล์ตามภาพมาร์ก */
     .profile-composite-wrap {
       position: relative;
-      margin: -52px auto 6px;
-      width: 176px;
-      height: 108px;
+      margin: -50px auto 10px;
+      width: 184px;
+      height: 118px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -203,8 +203,8 @@
       bottom: 0;
       left: 50%;
       transform: translate(calc(-50% + var(--frame-offset-x)), var(--frame-offset-y));
-      width: 172px;
-      height: 108px;
+      width: 184px;
+      height: 112px;
       object-fit: contain;
       z-index: 3;
       pointer-events: none;
